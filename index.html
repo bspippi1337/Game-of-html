@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game of Life</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #1e1e1e;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    canvas {
+      border: 1px solid white;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const cellSize = 10;
+    const rows = 40;
+    const cols = 40;
+
+    canvas.width = cols * cellSize;
+    canvas.height = rows * cellSize;
+
+    let grid = createGrid();
+
+    function createGrid() {
+      return new Array(rows).fill(null).map(() =>
+        new Array(cols).fill(false).map(() => Math.random() > 0.75)
+      );
+    }
+
+    function drawGrid(grid) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      grid.forEach((row, y) => {
+        row.forEach((alive, x) => {
+          ctx.fillStyle = alive ? 'white' : 'black';
+          ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        });
+      });
+    }
+
+    function getNextGeneration(grid) {
+      const newGrid = createGrid().map(row => row.map(() => false));
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const neighbors = countAliveNeighbors(grid, x, y);
+          const alive = grid[y][x];
+
+          if (alive && (neighbors === 2 || neighbors === 3)) {
+            newGrid[y][x] = true;
+          } else if (!alive && neighbors === 3) {
+            newGrid[y][x] = true;
+          }
+        }
+      }
+      return newGrid;
+    }
+
+    function countAliveNeighbors(grid, x, y) {
+      const deltas = [-1, 0, 1];
+      let count = 0;
+
+      deltas.forEach(dy => {
+        deltas.forEach(dx => {
+          if (dx === 0 && dy === 0) return;
+
+          const newX = (x + dx + cols) % cols;
+          const newY = (y + dy + rows) % rows;
+
+          if (grid[newY][newX]) {
+            count++;
+          }
+        });
+      });
+      return count;
+    }
+
+    function gameLoop() {
+      drawGrid(grid);
+      grid = getNextGeneration(grid);
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
